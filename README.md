@@ -1,0 +1,2 @@
+# soccer_formation_v7
+サッカー中継用スタメン表Webアプリ
