@@ -1,0 +1,3665 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="フォーメーション" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>サッカー 11人制 フォーメーションボード</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #111b2e;
+      --surface-2: #18253e;
+      --surface-3: #223252;
+      --border: rgba(148, 163, 184, 0.2);
+      --border-strong: rgba(148, 163, 184, 0.38);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --pitch-a: #1a7a42;
+      --pitch-b: #166c3a;
+      --pitch-border: #0e4a27;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea, select {
+      -webkit-user-select: text;
+      user-select: text;
+      font-family: inherit;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      color: inherit;
+      border: none;
+      background: transparent;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      padding-top: var(--safe-top);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    /* Header */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(17, 27, 46, 0.96);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      min-height: 58px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .board-switcher {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      min-width: 0;
+      max-width: 280px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .board-switcher:active {
+      background: var(--surface-3);
+    }
+
+    .board-switcher-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .formation-badge {
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      letter-spacing: 0.02em;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .toolbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.1s, border-color 0.15s;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+      background: var(--surface-3);
+    }
+
+    .btn-icon {
+      width: 38px;
+      padding: 0;
+    }
+
+    .btn-primary {
+      background: var(--accent-strong);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #fff;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background: #0369a1;
+    }
+
+    .btn-success {
+      background: #15803d;
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .btn-active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    .btn svg {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Pitch Pane */
+    .pitch-pane {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      padding: 12px 16px;
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(22, 108, 58, 0.16), transparent 65%),
+        var(--bg);
+    }
+
+    /* Floating Selection Bar */
+    .selection-bar {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--accent);
+      box-shadow: 0 10px 30px rgba(2, 132, 199, 0.3);
+      z-index: 35;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      max-width: calc(100% - 24px);
+    }
+
+    .selection-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .selection-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .selection-num {
+      flex: 0 0 auto;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .selection-text {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .selection-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .selection-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .selection-actions .btn {
+      height: 30px;
+      font-size: 12px;
+      padding: 0 10px;
+      border-radius: 999px;
+    }
+
+    /* Pitch Container */
+    .pitch-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .pitch {
+      position: relative;
+      border-radius: 14px;
+      background: var(--pitch-border);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      touch-action: none;
+      aspect-ratio: 102 / 105;
+      height: 100%;
+      max-height: 100%;
+      max-width: 100%;
+    }
+
+    .pitch.horizontal {
+      aspect-ratio: 157.5 / 68;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .pitch-grass {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        180deg,
+        var(--pitch-a) 0%,
+        var(--pitch-a) 8.3333%,
+        var(--pitch-b) 8.3333%,
+        var(--pitch-b) 16.6666%
+      );
+    }
+
+    .pitch.horizontal .pitch-grass {
+      background: repeating-linear-gradient(
+        90deg,
+        var(--pitch-a) 0%,
+        var(--pitch-a) 8.3333%,
+        var(--pitch-b) 8.3333%,
+        var(--pitch-b) 16.6666%
+      );
+    }
+
+    .pitch-grid {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+      background-size: 10% 10%;
+    }
+
+    .pitch-grid.visible {
+      opacity: 1;
+    }
+
+    .pitch-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .pitch-direction {
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.65);
+      background: rgba(0, 0, 0, 0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .pitch-players {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* Player Marker on Pitch */
+    .player-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: grab;
+      touch-action: none;
+      z-index: 5;
+      transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 2px;
+    }
+
+    .player-node.no-anim {
+      transition: none;
+    }
+
+    .player-node.dragging {
+      cursor: grabbing;
+      z-index: 30;
+      transition: none;
+    }
+
+    .player-node.dragging .player-disc {
+      transform: scale(1.14);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .player-disc-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .player-disc {
+      width: clamp(42px, 5.4vw, 54px);
+      height: clamp(42px, 5.4vw, 54px);
+      border-radius: 50%;
+      background: #2563eb;
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(32px, 4vw, 40px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      transition: transform 0.14s, box-shadow 0.14s;
+      position: relative;
+    }
+
+    .player-node.selected .player-disc {
+      box-shadow: 0 0 0 4px var(--accent), 0 0 0 8px rgba(56, 189, 248, 0.32), 0 8px 20px rgba(0, 0, 0, 0.45);
+      animation: pulseRing 1.4s ease-in-out infinite;
+    }
+
+    .player-node.drop-target .player-disc {
+      transform: scale(1.15);
+      box-shadow: 0 0 0 4px #facc15, 0 0 0 10px rgba(250, 204, 21, 0.35), 0 10px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .player-node.drop-target::after {
+      content: "入れ替え";
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #facc15;
+      color: #111827;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      z-index: 40;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% {
+        box-shadow: 0 0 0 4px var(--accent), 0 0 0 7px rgba(56, 189, 248, 0.32), 0 8px 20px rgba(0, 0, 0, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 0 4px var(--accent), 0 0 0 13px rgba(56, 189, 248, 0.08), 0 8px 20px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    .badge-captain {
+      position: absolute;
+      top: -4px;
+      left: -6px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #facc15;
+      color: #111827;
+      border: 2px solid #0f172a;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .badge-pos {
+      position: absolute;
+      bottom: -4px;
+      right: -8px;
+      min-width: 24px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .badge-note {
+      position: absolute;
+      top: -2px;
+      right: -3px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+    }
+
+    .player-name {
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 10px;
+      background: rgba(11, 18, 32, 0.86);
+      color: #ffffff;
+      font-size: 33px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      max-width: 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    /* Bench Sidebar */
+    .bench-pane {
+      flex: 0 0 380px;
+      width: 380px;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      min-height: 0;
+      z-index: 20;
+    }
+
+    .bench-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bench-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bench-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .bench-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .bench-tip {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(24, 37, 62, 0.45);
+      border-bottom: 1px solid var(--border);
+      line-height: 1.4;
+    }
+
+    .bench-tip strong {
+      color: #cbd5e1;
+    }
+
+    .bench-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .bench-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 28px 14px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      line-height: 1.6;
+    }
+
+    .bench-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 9px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      touch-action: pan-y;
+      transition: background 0.14s, border-color 0.14s, transform 0.12s, box-shadow 0.14s;
+      position: relative;
+    }
+
+    .bench-card:active {
+      background: var(--surface-3);
+    }
+
+    .bench-card.selected {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .bench-card.swap-ready {
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+
+    .bench-card.drop-target {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.3);
+      transform: scale(1.02);
+    }
+
+    .bench-card.drag-source {
+      opacity: 0.45;
+    }
+
+    .bench-handle {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      cursor: grab;
+      touch-action: none;
+      border-radius: 6px;
+    }
+
+    .bench-handle:active {
+      cursor: grabbing;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .bench-disc {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      border: 2.5px solid #fff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.32);
+      position: relative;
+    }
+
+    .bench-meta {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .bench-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bench-name {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bench-cap {
+      flex: 0 0 auto;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #facc15;
+      color: #111827;
+    }
+
+    .bench-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      min-width: 0;
+    }
+
+    .bench-pos {
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #e2e8f0;
+    }
+
+    .bench-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bench-edit-btn {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+    }
+
+    .bench-edit-btn:active {
+      color: #fff;
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+
+    .bench-edit-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Footer Quick Hint inside Bench */
+    .bench-footer {
+      flex: 0 0 auto;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(11, 18, 32, 0.45);
+      display: flex;
+      gap: 8px;
+    }
+
+    .bench-footer .btn {
+      flex: 1 1 0;
+    }
+
+    /* Drag Ghost */
+    .drag-ghost {
+      position: fixed;
+      z-index: 1000;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0.96;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+    }
+
+    .drag-ghost .player-disc {
+      transform: scale(1.1);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.95);
+      color: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 1100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: calc(100% - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Dropdown Menu */
+    .menu-anchor {
+      position: relative;
+    }
+
+    .dropdown {
+      position: fixed;
+      min-width: 220px;
+      background: #162238;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+      padding: 6px;
+      z-index: 900;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dropdown.open {
+      display: flex;
+    }
+
+    .dropdown-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 10px 4px;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dropdown-item:active,
+    .dropdown-item:hover {
+      background: var(--surface-3);
+    }
+
+    .dropdown-item small {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .dropdown-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 6px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: min(88dvh, 760px);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal.modal-wide {
+      max-width: 780px;
+    }
+
+    .modal-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: var(--surface-2);
+    }
+
+    .modal-close:active {
+      background: var(--surface-3);
+      color: #fff;
+    }
+
+    .modal-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-footer {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(11, 18, 32, 0.45);
+    }
+
+    .modal-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    /* Form Controls */
+    .form-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .chip.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .custom-color-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 18, 32, 0.5);
+      border: 1px solid var(--border);
+    }
+
+    .custom-color-panel.hidden {
+      display: none;
+    }
+
+    .custom-color-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .color-preview-disc {
+      flex: 0 0 auto;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .color-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .color-item input[type="color"] {
+      width: 38px;
+      height: 28px;
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .preset-colors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .color-preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+    }
+
+    /* Board Manager List */
+    .board-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .board-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+    }
+
+    .board-item.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .board-item-info {
+      min-width: 0;
+      flex: 1 1 auto;
+      cursor: pointer;
+    }
+
+    .board-item-name {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .board-item-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .board-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .board-item-actions .btn {
+      height: 32px;
+      padding: 0 9px;
+      font-size: 12px;
+    }
+
+    /* Export Preview */
+    .export-preview-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #060b14;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      padding: 10px;
+      min-height: 220px;
+    }
+
+    .export-preview-wrap img {
+      max-width: 100%;
+      max-height: 55dvh;
+      border-radius: 8px;
+      display: block;
+      -webkit-touch-callout: default;
+      -webkit-user-select: auto;
+      user-select: auto;
+    }
+
+    .section-divider {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-divider:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Quick Swap Select inside Edit Modal */
+    .swap-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Portrait / Narrow layout (iPad Portrait or smaller screens) */
+    @media (max-width: 900px) and (orientation: portrait), (max-width: 720px) {
+      .workspace {
+        flex-direction: column;
+      }
+
+      .pitch-pane {
+        padding: 10px 10px 8px;
+      }
+
+      .bench-pane {
+        flex: 0 0 240px;
+        width: 100%;
+        height: 240px;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .bench-tip {
+        display: none;
+      }
+
+      .bench-list {
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 10px 12px;
+        gap: 8px;
+        align-items: stretch;
+      }
+
+      .bench-card {
+        flex: 0 0 340px;
+        touch-action: pan-x;
+      }
+
+      .bench-footer {
+        padding: 8px 12px;
+      }
+
+      .btn-label-hide-sm {
+        display: none;
+      }
+
+      .board-switcher {
+        max-width: 190px;
+      }
+
+      .selection-hint {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .topbar {
+        padding: 6px 10px;
+      }
+      .form-row {
+        grid-template-columns: 92px 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <button class="board-switcher" id="btnOpenBoards" title="チーム・フォーメーション管理">
+          <span class="board-switcher-title" id="headerTeamName">FC サンプル</span>
+          <span class="formation-badge" id="headerFormationBadge">4-4-2</span>
+        </button>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn btn-icon" id="btnUndo" title="元に戻す" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        </button>
+        <button class="btn btn-icon" id="btnRedo" title="やり直す" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+        </button>
+
+        <button class="btn menu-anchor" id="btnTemplates" title="配置テンプレートを適用">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span class="btn-label-hide-sm">配置</span>
+        </button>
+
+        <button class="btn" id="btnOrientation" title="ピッチの縦/横を切替">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="4" y1="12" x2="20" y2="12"/></svg>
+          <span class="btn-label-hide-sm" id="labelOrientation">縦</span>
+        </button>
+
+        <button class="btn btn-icon" id="btnFlip" title="攻撃方向を反転">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/></svg>
+        </button>
+
+        <button class="btn btn-icon" id="btnGrid" title="グリッド線＆スナップ切替">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        </button>
+
+        <button class="btn" id="btnExport" title="画像として保存">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="btn-label-hide-sm">画像</span>
+        </button>
+
+        <button class="btn btn-icon" id="btnSettings" title="設定・ユニフォーム色">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Pitch -->
+      <section class="pitch-pane" id="pitchPane">
+        <div class="selection-bar" id="selectionBar">
+          <div class="selection-info">
+            <span class="selection-num" id="selNum">10</span>
+            <span class="selection-text" id="selName">選手名</span>
+            <span class="selection-hint" id="selHint">入れ替える選手をタップ</span>
+          </div>
+          <div class="selection-actions">
+            <button class="btn btn-primary" id="btnSelEdit">編集</button>
+            <button class="btn" id="btnSelCancel">解除</button>
+          </div>
+        </div>
+
+        <div class="pitch-stage" id="pitchStage">
+          <div class="pitch" id="pitch">
+            <div class="pitch-grass"></div>
+            <div class="pitch-grid" id="pitchGrid"></div>
+            <svg class="pitch-svg" id="pitchSvg" preserveAspectRatio="none"></svg>
+            <div class="pitch-direction" id="pitchDirection">攻撃方向 ▲</div>
+            <div class="pitch-players" id="pitchPlayers"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bench -->
+      <aside class="bench-pane" id="benchPane">
+        <div class="bench-header">
+          <div class="bench-title-wrap">
+            <span class="bench-title">控え選手</span>
+            <span class="bench-count" id="benchCount">0人</span>
+          </div>
+          <button class="btn btn-primary" id="btnAddSub" style="height:34px;font-size:12px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            追加
+          </button>
+        </div>
+
+        <div class="bench-tip">
+          <strong>入れ替え:</strong> 選手を<strong>タップ → 相手をタップ</strong>、または<strong>⠿ハンドルをドラッグ</strong>。<br />
+          <strong>編集:</strong> 選手を<strong>ダブルタップ</strong>、または<strong>✎ボタン</strong>。
+        </div>
+
+        <div class="bench-list" id="benchList"></div>
+
+        <div class="bench-footer">
+          <button class="btn" id="btnEditSelected" disabled>選択中を編集</button>
+          <button class="btn" id="btnClearSelection" disabled>選択解除</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Templates Dropdown -->
+  <div class="dropdown" id="templatesDropdown">
+    <div class="dropdown-label">11人制 テンプレート配置（選手情報は維持）</div>
+    <button class="dropdown-item" data-template="4-4-2"><span>4-4-2</span><small>バランス</small></button>
+    <button class="dropdown-item" data-template="4-3-3"><span>4-3-3</span><small>攻撃的</small></button>
+    <button class="dropdown-item" data-template="4-2-3-1"><span>4-2-3-1</span><small>定番</small></button>
+    <button class="dropdown-item" data-template="4-1-4-1"><span>4-1-4-1</span><small>中盤厚め</small></button>
+    <button class="dropdown-item" data-template="3-5-2"><span>3-5-2</span><small>2トップ</small></button>
+    <button class="dropdown-item" data-template="3-4-2-1"><span>3-4-2-1</span><small>シャドー</small></button>
+    <button class="dropdown-item" data-template="5-3-2"><span>5-3-2</span><small>守備重視</small></button>
+    <button class="dropdown-item" data-template="5-4-1"><span>5-4-1</span><small>ブロック</small></button>
+    <div class="dropdown-sep"></div>
+    <div class="dropdown-label">※適用後もすべての選手を自由に移動できます</div>
+  </div>
+
+  <!-- Player Edit Modal -->
+  <div class="modal-backdrop" id="playerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="playerModalTitle">選手を編集</h2>
+        <button class="modal-close" data-close-modal="playerModal" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="field">
+            <label for="inputNumber">背番号</label>
+            <input class="input" id="inputNumber" type="text" maxlength="3" inputmode="numeric" placeholder="10" />
+          </div>
+          <div class="field">
+            <label for="inputName">選手名</label>
+            <input class="input" id="inputName" type="text" maxlength="24" placeholder="例: 山田 太郎" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inputPosition">ポジション表記（自由入力可）</label>
+          <input class="input" id="inputPosition" type="text" maxlength="8" placeholder="例: OMF / CB / GK" />
+          <div class="chip-group" id="positionChips"></div>
+        </div>
+
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <span>GKユニフォーム色を使う</span>
+            <input type="checkbox" id="inputIsGK" />
+          </label>
+          <label class="toggle-row">
+            <span>背番号の丸の色を個別設定する</span>
+            <input type="checkbox" id="inputCustomColor" />
+          </label>
+          <div class="custom-color-panel hidden" id="customColorPanel">
+            <div class="custom-color-preview-row">
+              <div class="color-preview-disc" id="playerColorPreview">10</div>
+              <div class="preset-colors" id="playerColorPresets"></div>
+            </div>
+            <div class="color-grid">
+              <label class="color-item"><span>丸の色</span><input type="color" id="inputCustomBg" /></label>
+              <label class="color-item"><span>番号の色</span><input type="color" id="inputCustomText" /></label>
+            </div>
+          </div>
+          <label class="toggle-row">
+            <span>キャプテンマーク (C) を付ける</span>
+            <input type="checkbox" id="inputCaptain" />
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="inputNote">メモ（利き足・役割・特徴など）</label>
+          <textarea class="textarea" id="inputNote" maxlength="120" placeholder="例: 左利き / CKキッカー / スピード◎"></textarea>
+        </div>
+
+        <div class="field" id="quickSwapSection">
+          <label for="selectSwapWith">クイック入れ替え</label>
+          <div class="swap-inline">
+            <select class="select" id="selectSwapWith"></select>
+            <button class="btn btn-success" id="btnQuickSwap" type="button">交代</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="btnDeletePlayer" type="button" style="display:none;">削除</button>
+        <div class="modal-footer-right">
+          <button class="btn" data-close-modal="playerModal" type="button">キャンセル</button>
+          <button class="btn btn-primary" id="btnSavePlayer" type="button">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">チーム・表示設定</h2>
+        <button class="modal-close" data-close-modal="settingsModal" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-divider">チーム情報</div>
+        <div class="form-row" style="grid-template-columns: 1fr 120px;">
+          <div class="field">
+            <label for="setTeamName">チーム / ボード名</label>
+            <input class="input" id="setTeamName" type="text" maxlength="28" />
+          </div>
+          <div class="field">
+            <label for="setFormationLabel">表記ラベル</label>
+            <input class="input" id="setFormationLabel" type="text" maxlength="12" placeholder="自由配置" />
+          </div>
+        </div>
+
+        <div class="section-divider">背番号の丸の色（チーム全体）</div>
+        <div class="preset-colors" id="colorPresets"></div>
+        <div class="color-grid">
+          <label class="color-item"><span>FP 丸の色</span><input type="color" id="colFpBg" /></label>
+          <label class="color-item"><span>FP 番号の色</span><input type="color" id="colFpText" /></label>
+          <label class="color-item"><span>GK 丸の色</span><input type="color" id="colGkBg" /></label>
+          <label class="color-item"><span>GK 番号の色</span><input type="color" id="colGkText" /></label>
+        </div>
+
+        <div class="section-divider">表示・操作オプション</div>
+        <div class="toggle-list">
+          <label class="toggle-row"><span>選手名を表示</span><input type="checkbox" id="optShowNames" /></label>
+          <label class="toggle-row"><span>ポジション表記を表示</span><input type="checkbox" id="optShowPositions" /></label>
+          <label class="toggle-row"><span>キャプテンマーク (C) を表示</span><input type="checkbox" id="optShowCaptain" /></label>
+          <label class="toggle-row"><span>メモあり印（青点）を表示</span><input type="checkbox" id="optShowNoteDot" /></label>
+          <label class="toggle-row"><span>グリッド線を表示</span><input type="checkbox" id="optShowGrid" /></label>
+          <label class="toggle-row"><span>移動時にグリッドへ吸着（スナップ）</span><input type="checkbox" id="optSnapToGrid" /></label>
+        </div>
+
+        <div class="section-divider">データリセット</div>
+        <div class="helper-text">現在のボードの選手データと配置を、初期サンプル（先発11人＋控え9人）に戻します。</div>
+        <div>
+          <button class="btn btn-danger" id="btnResetBoard" type="button">このボードを初期サンプルに戻す</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button class="btn btn-primary" data-close-modal="settingsModal" type="button">完了</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boards Manager Modal -->
+  <div class="modal-backdrop" id="boardsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">保存ボード管理・バックアップ</h2>
+        <button class="modal-close" data-close-modal="boardsModal" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="helper-text">試合ごと・前半/後半・対戦相手ごとなど、複数のフォーメーションボードを切り替えて保存できます。データは端末内に自動保存されます。</div>
+        <div class="board-list" id="boardList"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnNewBoardCopy" type="button">現在のボードを複製</button>
+          <button class="btn" id="btnNewBoardSample" type="button">新規ボード作成</button>
+        </div>
+
+        <div class="section-divider">JSON バックアップ</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="btnExportJson" type="button">JSONを書き出し</button>
+          <button class="btn" id="btnImportJson" type="button">JSONを読み込み</button>
+          <input type="file" id="inputImportJson" accept=".json,application/json" style="display:none;" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button class="btn" data-close-modal="boardsModal" type="button">閉じる</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export PNG Modal -->
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2 class="modal-title">フォーメーション画像を保存</h2>
+        <button class="modal-close" data-close-modal="exportModal" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="toggle-row">
+          <span>画像に控え選手一覧も含める</span>
+          <input type="checkbox" id="optIncludeBenchExport" />
+        </label>
+        <div class="export-preview-wrap">
+          <img id="exportPreviewImg" alt="フォーメーション画像プレビュー" />
+        </div>
+        <div class="helper-text">iPadでは「画像をダウンロード」を押すか、上の画像を<strong>長押し →「“写真”に保存」</strong>でも保存できます。</div>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button class="btn" data-close-modal="exportModal" type="button">閉じる</button>
+          <a class="btn btn-primary" id="btnDownloadPng" download="formation.png" style="text-decoration:none;">画像をダウンロード</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'soccer_formation_app_v2';
+      const MAX_HISTORY = 30;
+      const DRAG_THRESHOLD = 8;
+      const POSITIONS = ['GK', 'CB', 'LSB', 'RSB', 'LWB', 'RWB', 'DMF', 'CMF', 'OMF', 'LMF', 'RMF', 'LWG', 'RWG', 'ST', 'CF'];
+
+      const COLOR_PRESETS = [
+        { label: 'ブルー', fpBg: '#2563eb', fpText: '#ffffff', gkBg: '#f59e0b', gkText: '#111827' },
+        { label: 'レッド', fpBg: '#dc2626', fpText: '#ffffff', gkBg: '#10b981', gkText: '#052e16' },
+        { label: 'ネイビー', fpBg: '#0f172a', fpText: '#f8fafc', gkBg: '#facc15', gkText: '#111827' },
+        { label: 'ホワイト', fpBg: '#f8fafc', fpText: '#0f172a', gkBg: '#ea580c', gkText: '#ffffff' },
+        { label: 'イエロー', fpBg: '#eab308', fpText: '#111827', gkBg: '#0ea5e9', gkText: '#082f49' },
+        { label: 'グリーン', fpBg: '#059669', fpText: '#ffffff', gkBg: '#ec4899', gkText: '#ffffff' }
+      ];
+
+      const PLAYER_DISC_PRESETS = [
+        { label: '青', bg: '#2563eb', text: '#ffffff' },
+        { label: '赤', bg: '#dc2626', text: '#ffffff' },
+        { label: '緑', bg: '#059669', text: '#ffffff' },
+        { label: '黄', bg: '#eab308', text: '#111827' },
+        { label: '橙', bg: '#ea580c', text: '#ffffff' },
+        { label: '紫', bg: '#7c3aed', text: '#ffffff' },
+        { label: '紺', bg: '#0f172a', text: '#f8fafc' },
+        { label: '白', bg: '#f8fafc', text: '#0f172a' }
+      ];
+
+      // 座標系: x = 左(0)〜右(100), y = 自陣ゴール(0)〜相手陣ゴール(100)
+      const TEMPLATES = {
+        '4-4-2': [
+          { x: 50, y: 7 },
+          { x: 15, y: 27 }, { x: 38, y: 23 }, { x: 62, y: 23 }, { x: 85, y: 27 },
+          { x: 15, y: 54 }, { x: 39, y: 49 }, { x: 61, y: 49 }, { x: 85, y: 54 },
+          { x: 36, y: 80 }, { x: 64, y: 80 }
+        ],
+        '4-3-3': [
+          { x: 50, y: 7 },
+          { x: 14, y: 27 }, { x: 38, y: 22 }, { x: 62, y: 22 }, { x: 86, y: 27 },
+          { x: 50, y: 42 }, { x: 30, y: 56 }, { x: 70, y: 56 },
+          { x: 17, y: 76 }, { x: 50, y: 84 }, { x: 83, y: 76 }
+        ],
+        '4-2-3-1': [
+          { x: 50, y: 7 },
+          { x: 14, y: 27 }, { x: 38, y: 22 }, { x: 62, y: 22 }, { x: 86, y: 27 },
+          { x: 37, y: 42 }, { x: 63, y: 42 },
+          { x: 17, y: 63 }, { x: 50, y: 65 }, { x: 83, y: 63 },
+          { x: 50, y: 84 }
+        ],
+        '4-1-4-1': [
+          { x: 50, y: 7 },
+          { x: 14, y: 27 }, { x: 38, y: 22 }, { x: 62, y: 22 }, { x: 86, y: 27 },
+          { x: 50, y: 40 },
+          { x: 15, y: 60 }, { x: 38, y: 58 }, { x: 62, y: 58 }, { x: 85, y: 60 },
+          { x: 50, y: 83 }
+        ],
+        '3-5-2': [
+          { x: 50, y: 7 },
+          { x: 25, y: 24 }, { x: 50, y: 20 }, { x: 75, y: 24 },
+          { x: 12, y: 50 }, { x: 36, y: 45 }, { x: 64, y: 45 }, { x: 88, y: 50 },
+          { x: 50, y: 62 },
+          { x: 35, y: 81 }, { x: 65, y: 81 }
+        ],
+        '3-4-2-1': [
+          { x: 50, y: 7 },
+          { x: 25, y: 24 }, { x: 50, y: 20 }, { x: 75, y: 24 },
+          { x: 12, y: 49 }, { x: 38, y: 45 }, { x: 62, y: 45 }, { x: 88, y: 49 },
+          { x: 33, y: 68 }, { x: 67, y: 68 },
+          { x: 50, y: 84 }
+        ],
+        '5-3-2': [
+          { x: 50, y: 7 },
+          { x: 11, y: 31 }, { x: 30, y: 23 }, { x: 50, y: 20 }, { x: 70, y: 23 }, { x: 89, y: 31 },
+          { x: 28, y: 51 }, { x: 50, y: 47 }, { x: 72, y: 51 },
+          { x: 35, y: 80 }, { x: 65, y: 80 }
+        ],
+        '5-4-1': [
+          { x: 50, y: 7 },
+          { x: 11, y: 31 }, { x: 30, y: 23 }, { x: 50, y: 20 }, { x: 70, y: 23 }, { x: 89, y: 31 },
+          { x: 16, y: 54 }, { x: 39, y: 51 }, { x: 61, y: 51 }, { x: 84, y: 54 },
+          { x: 50, y: 81 }
+        ]
+      };
+
+      const uid = () => 'id_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
+
+      function createSamplePlayers() {
+        return [
+          { id: uid(), number: '1', name: '佐藤 健太', position: 'GK', isGK: true, captain: false, note: 'ハイボール◎', isStarter: true, x: 50, y: 7, benchOrder: 0 },
+          { id: uid(), number: '2', name: '鈴木 大地', position: 'RSB', isGK: false, captain: false, note: '上下動豊富', isStarter: true, x: 85, y: 27, benchOrder: 0 },
+          { id: uid(), number: '4', name: '高橋 誠', position: 'CB', isGK: false, captain: true, note: 'DFリーダー', isStarter: true, x: 62, y: 23, benchOrder: 0 },
+          { id: uid(), number: '5', name: '田中 悠斗', position: 'CB', isGK: false, captain: false, note: '左利き', isStarter: true, x: 38, y: 23, benchOrder: 0 },
+          { id: uid(), number: '3', name: '伊藤 翔', position: 'LSB', isGK: false, captain: false, note: 'クロス精度◎', isStarter: true, x: 15, y: 27, benchOrder: 0 },
+          { id: uid(), number: '6', name: '渡辺 蓮', position: 'DMF', isGK: false, captain: false, note: 'ボール奪取', isStarter: true, x: 61, y: 49, benchOrder: 0 },
+          { id: uid(), number: '8', name: '山本 拓海', position: 'CMF', isGK: false, captain: false, note: 'パス供給', isStarter: true, x: 39, y: 49, benchOrder: 0 },
+          { id: uid(), number: '7', name: '中村 颯太', position: 'RMF', isGK: false, captain: false, note: 'ドリブル突破', isStarter: true, x: 85, y: 54, benchOrder: 0 },
+          { id: uid(), number: '14', name: '小林 陸', position: 'LMF', isGK: false, captain: false, note: 'カットイン', isStarter: true, x: 15, y: 54, benchOrder: 0 },
+          { id: uid(), number: '10', name: '加藤 陽向', position: 'ST', isGK: false, captain: false, note: 'チャンスメイク', isStarter: true, x: 36, y: 80, benchOrder: 0 },
+          { id: uid(), number: '9', name: '吉田 蒼', position: 'CF', isGK: false, captain: false, note: '決定力◎', isStarter: true, x: 64, y: 80, benchOrder: 0 },
+          // Bench
+          { id: uid(), number: '12', name: '山田 翼', position: 'GK', isGK: true, captain: false, note: 'ビルドアップ', isStarter: false, x: 50, y: 50, benchOrder: 0 },
+          { id: uid(), number: '15', name: '佐々木 樹', position: 'CB', isGK: false, captain: false, note: '空中戦強', isStarter: false, x: 50, y: 50, benchOrder: 1 },
+          { id: uid(), number: '16', name: '山口 葵', position: 'RSB', isGK: false, captain: false, note: '左右SB対応', isStarter: false, x: 50, y: 50, benchOrder: 2 },
+          { id: uid(), number: '17', name: '松本 結衣', position: 'CMF', isGK: false, captain: false, note: '運動量◎', isStarter: false, x: 50, y: 50, benchOrder: 3 },
+          { id: uid(), number: '11', name: '井上 朝陽', position: 'WG', isGK: false, captain: false, note: 'スピードスター', isStarter: false, x: 50, y: 50, benchOrder: 4 },
+          { id: uid(), number: '18', name: '木村 湊', position: 'OMF', isGK: false, captain: false, note: 'FK担当', isStarter: false, x: 50, y: 50, benchOrder: 5 },
+          { id: uid(), number: '19', name: '林 大和', position: 'CF', isGK: false, captain: false, note: 'ポストプレー', isStarter: false, x: 50, y: 50, benchOrder: 6 },
+          { id: uid(), number: '20', name: '清水 悠真', position: 'DMF', isGK: false, captain: false, note: 'インターセプト', isStarter: false, x: 50, y: 50, benchOrder: 7 },
+          { id: uid(), number: '21', name: '森 碧', position: 'LWG', isGK: false, captain: false, note: '左サイド突破', isStarter: false, x: 50, y: 50, benchOrder: 8 }
+        ];
+      }
+
+      function createDefaultBoard(name = 'マイチーム') {
+        return {
+          id: uid(),
+          name,
+          formationLabel: '4-4-2',
+          colors: {
+            fpBg: '#2563eb',
+            fpText: '#ffffff',
+            gkBg: '#f59e0b',
+            gkText: '#111827'
+          },
+          players: createSamplePlayers()
+        };
+      }
+
+      function createDefaultState() {
+        const board = createDefaultBoard('マイチーム');
+        return {
+          activeBoardId: board.id,
+          settings: {
+            orientation: 'vertical',
+            flipped: false,
+            showNames: true,
+            showPositions: true,
+            showCaptain: true,
+            showNoteDot: true,
+            showGrid: false,
+            snapToGrid: false,
+            includeBenchInExport: true
+          },
+          boards: [board]
+        };
+      }
+
+      function normalizePlayers(players) {
+        const list = Array.isArray(players) ? players.map((p, idx) => ({
+          id: p.id || uid(),
+          number: String(p.number ?? idx + 1).slice(0, 3),
+          name: String(p.name ?? `選手 ${idx + 1}`).slice(0, 24),
+          position: String(p.position ?? 'MF').slice(0, 8),
+          isGK: Boolean(p.isGK),
+          customColor: Boolean(p.customColor),
+          customBg: typeof p.customBg === 'string' && p.customBg ? p.customBg : '',
+          customText: typeof p.customText === 'string' && p.customText ? p.customText : '',
+          captain: Boolean(p.captain),
+          note: String(p.note ?? '').slice(0, 120),
+          isStarter: Boolean(p.isStarter),
+          x: Number.isFinite(p.x) ? clamp(p.x, 4, 96) : 50,
+          y: Number.isFinite(p.y) ? clamp(p.y, 4, 96) : 50,
+          benchOrder: Number.isFinite(p.benchOrder) ? p.benchOrder : idx
+        })) : [];
+
+        // Guarantee exactly 11 starters if enough players exist
+        let starters = list.filter((p) => p.isStarter);
+        let bench = list.filter((p) => !p.isStarter).sort((a, b) => a.benchOrder - b.benchOrder);
+
+        while (starters.length > 11) {
+          const moved = starters.pop();
+          moved.isStarter = false;
+          bench.unshift(moved);
+        }
+        while (starters.length < 11 && bench.length > 0) {
+          const promoted = bench.shift();
+          promoted.isStarter = true;
+          starters.push(promoted);
+        }
+        while (starters.length < 11) {
+          starters.push({
+            id: uid(),
+            number: String(starters.length + 1),
+            name: `選手 ${starters.length + 1}`,
+            position: starters.length === 0 ? 'GK' : 'MF',
+            isGK: starters.length === 0,
+            captain: false,
+            note: '',
+            isStarter: true,
+            x: 50,
+            y: clamp(10 + starters.length * 7, 6, 92),
+            benchOrder: 0
+          });
+        }
+        bench.forEach((p, i) => { p.benchOrder = i; });
+        return [...starters, ...bench];
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.boards) || parsed.boards.length === 0) {
+            return createDefaultState();
+          }
+          const def = createDefaultState();
+          const settings = Object.assign({}, def.settings, parsed.settings || {});
+          const boards = parsed.boards.map((b) => ({
+            id: b.id || uid(),
+            name: String(b.name || 'マイチーム').slice(0, 28),
+            formationLabel: String(b.formationLabel || '自由配置').slice(0, 12),
+            colors: Object.assign({ fpBg: '#2563eb', fpText: '#ffffff', gkBg: '#f59e0b', gkText: '#111827' }, b.colors || {}),
+            players: normalizePlayers(b.players)
+          }));
+          const activeBoardId = boards.some((b) => b.id === parsed.activeBoardId) ? parsed.activeBoardId : boards[0].id;
+          return { activeBoardId, settings, boards };
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let selectedPlayerId = null;
+      let editingPlayerId = null;
+      let isNewBenchPlayer = false;
+      let undoStack = [];
+      let redoStack = [];
+      let toastTimer = null;
+      let lastTap = { id: null, time: 0 };
+      let dragState = null;
+
+      // DOM cache
+      const el = {
+        headerTeamName: document.getElementById('headerTeamName'),
+        headerFormationBadge: document.getElementById('headerFormationBadge'),
+        btnOpenBoards: document.getElementById('btnOpenBoards'),
+        btnUndo: document.getElementById('btnUndo'),
+        btnRedo: document.getElementById('btnRedo'),
+        btnTemplates: document.getElementById('btnTemplates'),
+        templatesDropdown: document.getElementById('templatesDropdown'),
+        btnOrientation: document.getElementById('btnOrientation'),
+        labelOrientation: document.getElementById('labelOrientation'),
+        btnFlip: document.getElementById('btnFlip'),
+        btnGrid: document.getElementById('btnGrid'),
+        btnExport: document.getElementById('btnExport'),
+        btnSettings: document.getElementById('btnSettings'),
+        pitchPane: document.getElementById('pitchPane'),
+        pitchStage: document.getElementById('pitchStage'),
+        pitch: document.getElementById('pitch'),
+        pitchGrid: document.getElementById('pitchGrid'),
+        pitchSvg: document.getElementById('pitchSvg'),
+        pitchDirection: document.getElementById('pitchDirection'),
+        pitchPlayers: document.getElementById('pitchPlayers'),
+        selectionBar: document.getElementById('selectionBar'),
+        selNum: document.getElementById('selNum'),
+        selName: document.getElementById('selName'),
+        selHint: document.getElementById('selHint'),
+        btnSelEdit: document.getElementById('btnSelEdit'),
+        btnSelCancel: document.getElementById('btnSelCancel'),
+        benchCount: document.getElementById('benchCount'),
+        benchList: document.getElementById('benchList'),
+        btnAddSub: document.getElementById('btnAddSub'),
+        btnEditSelected: document.getElementById('btnEditSelected'),
+        btnClearSelection: document.getElementById('btnClearSelection'),
+        toast: document.getElementById('toast'),
+        // Player modal
+        playerModal: document.getElementById('playerModal'),
+        playerModalTitle: document.getElementById('playerModalTitle'),
+        inputNumber: document.getElementById('inputNumber'),
+        inputName: document.getElementById('inputName'),
+        inputPosition: document.getElementById('inputPosition'),
+        positionChips: document.getElementById('positionChips'),
+        inputIsGK: document.getElementById('inputIsGK'),
+        inputCustomColor: document.getElementById('inputCustomColor'),
+        customColorPanel: document.getElementById('customColorPanel'),
+        playerColorPreview: document.getElementById('playerColorPreview'),
+        playerColorPresets: document.getElementById('playerColorPresets'),
+        inputCustomBg: document.getElementById('inputCustomBg'),
+        inputCustomText: document.getElementById('inputCustomText'),
+        inputCaptain: document.getElementById('inputCaptain'),
+        inputNote: document.getElementById('inputNote'),
+        quickSwapSection: document.getElementById('quickSwapSection'),
+        selectSwapWith: document.getElementById('selectSwapWith'),
+        btnQuickSwap: document.getElementById('btnQuickSwap'),
+        btnDeletePlayer: document.getElementById('btnDeletePlayer'),
+        btnSavePlayer: document.getElementById('btnSavePlayer'),
+        // Settings modal
+        settingsModal: document.getElementById('settingsModal'),
+        setTeamName: document.getElementById('setTeamName'),
+        setFormationLabel: document.getElementById('setFormationLabel'),
+        colorPresets: document.getElementById('colorPresets'),
+        colFpBg: document.getElementById('colFpBg'),
+        colFpText: document.getElementById('colFpText'),
+        colGkBg: document.getElementById('colGkBg'),
+        colGkText: document.getElementById('colGkText'),
+        optShowNames: document.getElementById('optShowNames'),
+        optShowPositions: document.getElementById('optShowPositions'),
+        optShowCaptain: document.getElementById('optShowCaptain'),
+        optShowNoteDot: document.getElementById('optShowNoteDot'),
+        optShowGrid: document.getElementById('optShowGrid'),
+        optSnapToGrid: document.getElementById('optSnapToGrid'),
+        btnResetBoard: document.getElementById('btnResetBoard'),
+        // Boards modal
+        boardsModal: document.getElementById('boardsModal'),
+        boardList: document.getElementById('boardList'),
+        btnNewBoardCopy: document.getElementById('btnNewBoardCopy'),
+        btnNewBoardSample: document.getElementById('btnNewBoardSample'),
+        btnExportJson: document.getElementById('btnExportJson'),
+        btnImportJson: document.getElementById('btnImportJson'),
+        inputImportJson: document.getElementById('inputImportJson'),
+        // Export modal
+        exportModal: document.getElementById('exportModal'),
+        optIncludeBenchExport: document.getElementById('optIncludeBenchExport'),
+        exportPreviewImg: document.getElementById('exportPreviewImg'),
+        btnDownloadPng: document.getElementById('btnDownloadPng')
+      };
+
+      const getActiveBoard = () => state.boards.find((b) => b.id === state.activeBoardId) || state.boards[0];
+      const getPlayer = (id) => getActiveBoard().players.find((p) => p.id === id);
+      const getStarters = () => getActiveBoard().players.filter((p) => p.isStarter);
+      const getBench = () => getActiveBoard().players.filter((p) => !p.isStarter).sort((a, b) => a.benchOrder - b.benchOrder);
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('保存容量がいっぱいのため保存できませんでした');
+        }
+      }
+
+      function pushUndo(snapshotBoard = null) {
+        const snap = snapshotBoard ? deepClone(snapshotBoard) : deepClone(getActiveBoard());
+        undoStack.push(snap);
+        if (undoStack.length > MAX_HISTORY) undoStack.shift();
+        redoStack = [];
+        updateUndoRedoButtons();
+      }
+
+      function clearHistory() {
+        undoStack = [];
+        redoStack = [];
+        updateUndoRedoButtons();
+      }
+
+      function updateUndoRedoButtons() {
+        el.btnUndo.disabled = undoStack.length === 0;
+        el.btnRedo.disabled = redoStack.length === 0;
+      }
+
+      function undo() {
+        if (undoStack.length === 0) return;
+        const board = getActiveBoard();
+        redoStack.push(deepClone(board));
+        const prev = undoStack.pop();
+        replaceActiveBoardData(prev);
+        updateUndoRedoButtons();
+        showToast('元に戻しました');
+      }
+
+      function redo() {
+        if (redoStack.length === 0) return;
+        const board = getActiveBoard();
+        undoStack.push(deepClone(board));
+        const next = redoStack.pop();
+        replaceActiveBoardData(next);
+        updateUndoRedoButtons();
+        showToast('やり直しました');
+      }
+
+      function replaceActiveBoardData(newBoardData) {
+        const idx = state.boards.findIndex((b) => b.id === state.activeBoardId);
+        if (idx >= 0) {
+          newBoardData.id = state.activeBoardId;
+          newBoardData.players = normalizePlayers(newBoardData.players);
+          state.boards[idx] = newBoardData;
+        }
+        if (selectedPlayerId && !getPlayer(selectedPlayerId)) selectedPlayerId = null;
+        saveState();
+        renderAll();
+      }
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove('visible');
+        }, 2300);
+      }
+
+      // Coordinate transforms (single source of truth)
+      function toScreen(x, y) {
+        const { orientation, flipped } = state.settings;
+        if (orientation === 'horizontal') {
+          return flipped ? { sx: 100 - y, sy: 100 - x } : { sx: y, sy: x };
+        }
+        return flipped ? { sx: 100 - x, sy: y } : { sx: x, sy: 100 - y };
+      }
+
+      function toField(sx, sy) {
+        const { orientation, flipped } = state.settings;
+        let x, y;
+        if (orientation === 'horizontal') {
+          if (flipped) { x = 100 - sy; y = 100 - sx; }
+          else { x = sy; y = sx; }
+        } else {
+          if (flipped) { x = 100 - sx; y = sy; }
+          else { x = sx; y = 100 - sy; }
+        }
+        return { x: clamp(x, 4, 96), y: clamp(y, 4, 96) };
+      }
+
+      function maybeSnap(val) {
+        if (!state.settings.snapToGrid) return Math.round(val * 10) / 10;
+        return clamp(Math.round(val / 5) * 5, 5, 95);
+      }
+
+      // Pitch SVG Lines
+      function renderPitchLines() {
+        const isH = state.settings.orientation === 'horizontal';
+        const svg = el.pitchSvg;
+        if (isH) {
+          svg.setAttribute('viewBox', '0 0 1575 680');
+          svg.innerHTML = `
+            <g fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="5">
+              <rect x="28" y="28" width="1519" height="624" rx="2"/>
+              <line x1="787.5" y1="28" x2="787.5" y2="652"/>
+              <circle cx="787.5" cy="340" r="88"/>
+              <circle cx="787.5" cy="340" r="5" fill="rgba(255,255,255,0.9)"/>
+              <rect x="28" y="142" width="240" height="396"/>
+              <rect x="28" y="252" width="81" height="176"/>
+              <circle cx="190" cy="340" r="5" fill="rgba(255,255,255,0.9)"/>
+              <path d="M 268 299 A 88 88 0 0 1 268 381"/>
+              <rect x="1307" y="142" width="240" height="396"/>
+              <rect x="1466" y="252" width="81" height="176"/>
+              <circle cx="1385" cy="340" r="5" fill="rgba(255,255,255,0.9)"/>
+              <path d="M 1307 299 A 88 88 0 0 0 1307 381"/>
+              <rect x="10" y="303" width="18" height="74" stroke-width="4" fill="rgba(255,255,255,0.18)"/>
+              <rect x="1547" y="303" width="18" height="74" stroke-width="4" fill="rgba(255,255,255,0.18)"/>
+              <path d="M 46 28 A 18 18 0 0 1 28 46"/>
+              <path d="M 1529 28 A 18 18 0 0 0 1547 46"/>
+              <path d="M 28 634 A 18 18 0 0 1 46 652"/>
+              <path d="M 1547 634 A 18 18 0 0 0 1529 652"/>
+            </g>
+          `;
+        } else {
+          svg.setAttribute('viewBox', '0 0 1020 1050');
+          svg.innerHTML = `
+            <g fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="5">
+              <rect x="28" y="28" width="964" height="994" rx="2"/>
+              <line x1="28" y1="525" x2="992" y2="525"/>
+              <circle cx="510" cy="525" r="88"/>
+              <circle cx="510" cy="525" r="5" fill="rgba(255,255,255,0.9)"/>
+              <rect x="213" y="28" width="594" height="160"/>
+              <rect x="378" y="28" width="264" height="54"/>
+              <circle cx="510" cy="136" r="5" fill="rgba(255,255,255,0.9)"/>
+              <path d="M 439 188 A 88 88 0 0 0 581 188"/>
+              <rect x="213" y="862" width="594" height="160"/>
+              <rect x="378" y="968" width="264" height="54"/>
+              <circle cx="510" cy="914" r="5" fill="rgba(255,255,255,0.9)"/>
+              <path d="M 439 862 A 88 88 0 0 1 581 862"/>
+              <rect x="455" y="10" width="110" height="18" stroke-width="4" fill="rgba(255,255,255,0.18)"/>
+              <rect x="455" y="1022" width="110" height="18" stroke-width="4" fill="rgba(255,255,255,0.18)"/>
+              <path d="M 28 46 A 18 18 0 0 0 46 28"/>
+              <path d="M 974 28 A 18 18 0 0 0 992 46"/>
+              <path d="M 28 1004 A 18 18 0 0 1 46 1022"/>
+              <path d="M 992 1004 A 18 18 0 0 0 974 1022"/>
+            </g>
+          `;
+        }
+      }
+
+      // Compute optimal pitch box size so it fills stage without overflow
+      function fitPitchSize() {
+        const rect = el.pitchStage.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const isH = state.settings.orientation === 'horizontal';
+        const ratio = isH ? (105 * 1.5) / 68 : (68 * 1.5) / 105;
+        let w = rect.width;
+        let h = w / ratio;
+        if (h > rect.height) {
+          h = rect.height;
+          w = h * ratio;
+        }
+        el.pitch.style.width = `${Math.floor(w)}px`;
+        el.pitch.style.height = `${Math.floor(h)}px`;
+      }
+
+      function renderAll() {
+        const board = getActiveBoard();
+        const { orientation, flipped, showGrid } = state.settings;
+
+        el.headerTeamName.textContent = board.name;
+        el.headerFormationBadge.textContent = board.formationLabel || '自由配置';
+        el.labelOrientation.textContent = orientation === 'horizontal' ? '横' : '縦';
+        el.pitch.classList.toggle('horizontal', orientation === 'horizontal');
+        el.pitchGrid.classList.toggle('visible', showGrid);
+        el.btnGrid.classList.toggle('btn-active', showGrid || state.settings.snapToGrid);
+
+        if (orientation === 'horizontal') {
+          el.pitchDirection.textContent = flipped ? '◀ 攻撃方向' : '攻撃方向 ▶';
+        } else {
+          el.pitchDirection.textContent = flipped ? '攻撃方向 ▼' : '攻撃方向 ▲';
+        }
+
+        renderPitchLines();
+        fitPitchSize();
+        renderPitchPlayers();
+        renderBench();
+        renderSelectionBar();
+        updateUndoRedoButtons();
+      }
+
+      function getPlayerColors(player, board) {
+        if (player.customColor && player.customBg) {
+          return { bg: player.customBg, text: player.customText || '#ffffff' };
+        }
+        if (player.isGK) {
+          return { bg: board.colors.gkBg, text: board.colors.gkText };
+        }
+        return { bg: board.colors.fpBg, text: board.colors.fpText };
+      }
+
+      function renderPitchPlayers() {
+        const board = getActiveBoard();
+        const starters = getStarters();
+        const { showNames, showPositions, showCaptain, showNoteDot } = state.settings;
+
+        el.pitchPlayers.innerHTML = '';
+        starters.forEach((p) => {
+          const { sx, sy } = toScreen(p.x, p.y);
+          const col = getPlayerColors(p, board);
+          const node = document.createElement('div');
+          node.className = 'player-node';
+          if (selectedPlayerId === p.id) node.classList.add('selected');
+          node.dataset.playerId = p.id;
+          node.style.left = `${sx}%`;
+          node.style.top = `${sy}%`;
+
+          const discWrap = document.createElement('div');
+          discWrap.className = 'player-disc-wrap';
+
+          const disc = document.createElement('div');
+          disc.className = 'player-disc';
+          disc.style.background = col.bg;
+          disc.style.color = col.text;
+          disc.textContent = p.number || '-';
+          discWrap.appendChild(disc);
+
+          if (showCaptain && p.captain) {
+            const cap = document.createElement('span');
+            cap.className = 'badge-captain';
+            cap.textContent = 'C';
+            discWrap.appendChild(cap);
+          }
+
+          if (showPositions && p.position) {
+            const pos = document.createElement('span');
+            pos.className = 'badge-pos';
+            pos.textContent = p.position;
+            discWrap.appendChild(pos);
+          }
+
+          if (showNoteDot && p.note && p.note.trim()) {
+            const dot = document.createElement('span');
+            dot.className = 'badge-note';
+            discWrap.appendChild(dot);
+          }
+
+          node.appendChild(discWrap);
+
+          if (showNames && p.name) {
+            const nameEl = document.createElement('div');
+            nameEl.className = 'player-name';
+            nameEl.textContent = p.name;
+            node.appendChild(nameEl);
+          }
+
+          node.addEventListener('pointerdown', (e) => onPitchPlayerPointerDown(e, p.id, node));
+          el.pitchPlayers.appendChild(node);
+        });
+      }
+
+      function renderBench() {
+        const board = getActiveBoard();
+        const bench = getBench();
+        el.benchCount.textContent = `${bench.length}人`;
+        el.benchList.innerHTML = '';
+
+        if (bench.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'bench-empty';
+          empty.innerHTML = '控え選手が登録されていません。<br/>右上の「＋ 追加」から<br/>選手を登録できます。';
+          el.benchList.appendChild(empty);
+          return;
+        }
+
+        const selPlayer = selectedPlayerId ? getPlayer(selectedPlayerId) : null;
+
+        bench.forEach((p) => {
+          const col = getPlayerColors(p, board);
+          const card = document.createElement('div');
+          card.className = 'bench-card';
+          if (selectedPlayerId === p.id) card.classList.add('selected');
+          else if (selPlayer && selPlayer.isStarter) card.classList.add('swap-ready');
+          card.dataset.benchId = p.id;
+
+          const handle = document.createElement('div');
+          handle.className = 'bench-handle';
+          handle.title = 'ドラッグして先発と交代';
+          handle.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="13" r="1.4"/><circle cx="11" cy="13" r="1.4"/></svg>';
+
+          const disc = document.createElement('div');
+          disc.className = 'bench-disc';
+          disc.style.background = col.bg;
+          disc.style.color = col.text;
+          disc.textContent = p.number || '-';
+
+          const meta = document.createElement('div');
+          meta.className = 'bench-meta';
+          const nameRow = document.createElement('div');
+          nameRow.className = 'bench-name-row';
+          const nameEl = document.createElement('span');
+          nameEl.className = 'bench-name';
+          nameEl.textContent = p.name || '（未入力）';
+          nameRow.appendChild(nameEl);
+          if (p.captain) {
+            const cap = document.createElement('span');
+            cap.className = 'bench-cap';
+            cap.textContent = 'C';
+            nameRow.appendChild(cap);
+          }
+
+          const subRow = document.createElement('div');
+          subRow.className = 'bench-sub';
+          if (p.position) {
+            const pos = document.createElement('span');
+            pos.className = 'bench-pos';
+            pos.textContent = p.position;
+            subRow.appendChild(pos);
+          }
+          if (p.note) {
+            const note = document.createElement('span');
+            note.className = 'bench-note';
+            note.textContent = p.note;
+            subRow.appendChild(note);
+          }
+          meta.appendChild(nameRow);
+          meta.appendChild(subRow);
+
+          const editBtn = document.createElement('button');
+          editBtn.className = 'bench-edit-btn';
+          editBtn.type = 'button';
+          editBtn.title = '選手情報を編集';
+          editBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
+          editBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+          editBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditModal(p.id);
+          });
+
+          card.appendChild(handle);
+          card.appendChild(disc);
+          card.appendChild(meta);
+          card.appendChild(editBtn);
+
+          // Drag from handle (works on touch & mouse without blocking scroll)
+          handle.addEventListener('pointerdown', (e) => onBenchDragStart(e, p.id, card, true));
+          // Also allow mouse drag from card body + tap anywhere
+          card.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('.bench-edit-btn') || e.target.closest('.bench-handle')) return;
+            if (e.pointerType === 'mouse') {
+              onBenchDragStart(e, p.id, card, false);
+            }
+          });
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.bench-edit-btn') || e.target.closest('.bench-handle')) return;
+            if (dragState && dragState.suppressClick) return;
+            handlePlayerTap(p.id);
+          });
+
+          el.benchList.appendChild(card);
+        });
+      }
+
+      function renderSelectionBar() {
+        const p = selectedPlayerId ? getPlayer(selectedPlayerId) : null;
+        if (!p) {
+          el.selectionBar.classList.remove('visible');
+          el.btnEditSelected.disabled = true;
+          el.btnClearSelection.disabled = true;
+          return;
+        }
+        el.selectionBar.classList.add('visible');
+        el.selNum.textContent = p.number || '-';
+        el.selName.textContent = p.name || '（未入力）';
+        el.selHint.textContent = p.isStarter
+          ? '他選手をタップで入れ替え'
+          : '先発選手をタップで交代';
+        el.btnEditSelected.disabled = false;
+        el.btnClearSelection.disabled = false;
+      }
+
+      // Swap two players (starter<->starter, starter<->bench, bench<->bench)
+      function swapPlayers(idA, idB, recordUndo = true) {
+        if (!idA || !idB || idA === idB) return false;
+        const pA = getPlayer(idA);
+        const pB = getPlayer(idB);
+        if (!pA || !pB) return false;
+
+        if (recordUndo) pushUndo();
+
+        if (pA.isStarter && pB.isStarter) {
+          const tx = pA.x, ty = pA.y;
+          pA.x = pB.x; pA.y = pB.y;
+          pB.x = tx; pB.y = ty;
+          showToast(`#${pA.number} ${pA.name} ⇄ #${pB.number} ${pB.name} の位置を入れ替えました`);
+        } else if (pA.isStarter !== pB.isStarter) {
+          const starter = pA.isStarter ? pA : pB;
+          const sub = pA.isStarter ? pB : pA;
+          const sx = starter.x, sy = starter.y;
+          const sOrder = sub.benchOrder;
+          starter.isStarter = false;
+          starter.benchOrder = sOrder;
+          sub.isStarter = true;
+          sub.x = sx;
+          sub.y = sy;
+          sub.benchOrder = 0;
+          showToast(`交代: #${starter.number} ${starter.name} → #${sub.number} ${sub.name}`);
+        } else {
+          const tOrder = pA.benchOrder;
+          pA.benchOrder = pB.benchOrder;
+          pB.benchOrder = tOrder;
+          showToast(`控えの並び順を入れ替えました`);
+        }
+
+        selectedPlayerId = null;
+        saveState();
+        renderAll();
+        return true;
+      }
+
+      function handlePlayerTap(playerId) {
+        const now = Date.now();
+        if (lastTap.id === playerId && now - lastTap.time < 340) {
+          lastTap = { id: null, time: 0 };
+          selectedPlayerId = playerId;
+          renderAll();
+          openEditModal(playerId);
+          return;
+        }
+        lastTap = { id: playerId, time: now };
+
+        if (!selectedPlayerId) {
+          selectedPlayerId = playerId;
+          renderAll();
+        } else if (selectedPlayerId === playerId) {
+          selectedPlayerId = null;
+          renderAll();
+        } else {
+          swapPlayers(selectedPlayerId, playerId, true);
+        }
+      }
+
+      // Pointer drag helpers
+      function clearDropHighlights() {
+        document.querySelectorAll('.drop-target').forEach((n) => n.classList.remove('drop-target'));
+      }
+
+      function findDropTarget(clientX, clientY, sourceId, sourceIsStarter) {
+        // 1. Check bench cards under pointer
+        const elems = document.elementsFromPoint(clientX, clientY);
+        for (const node of elems) {
+          const card = node.closest ? node.closest('[data-bench-id]') : null;
+          if (card && card.dataset.benchId !== sourceId) {
+            return { type: 'bench', id: card.dataset.benchId, element: card };
+          }
+        }
+        // 2. Check closest starter player within snap radius
+        const starterNodes = Array.from(el.pitchPlayers.querySelectorAll('.player-node'));
+        let best = null;
+        let bestDist = sourceIsStarter ? 48 : 60;
+        for (const node of starterNodes) {
+          if (node.dataset.playerId === sourceId) continue;
+          const r = node.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          const dist = Math.hypot(clientX - cx, clientY - cy);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = { type: 'starter', id: node.dataset.playerId, element: node };
+          }
+        }
+        return best;
+      }
+
+      function createGhost(player) {
+        const board = getActiveBoard();
+        const col = getPlayerColors(player, board);
+        const ghost = document.createElement('div');
+        ghost.className = 'drag-ghost';
+        const disc = document.createElement('div');
+        disc.className = 'player-disc';
+        disc.style.background = col.bg;
+        disc.style.color = col.text;
+        disc.textContent = player.number || '-';
+        ghost.appendChild(disc);
+        if (player.name) {
+          const nm = document.createElement('div');
+          nm.className = 'player-name';
+          nm.textContent = player.name;
+          ghost.appendChild(nm);
+        }
+        document.body.appendChild(ghost);
+        return ghost;
+      }
+
+      function onPitchPlayerPointerDown(e, playerId, node) {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        closeAllDropdowns();
+
+        const player = getPlayer(playerId);
+        if (!player) return;
+
+        const pitchRect = el.pitch.getBoundingClientRect();
+        dragState = {
+          source: 'pitch',
+          playerId,
+          node,
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false,
+          pitchRect,
+          origBoard: deepClone(getActiveBoard()),
+          ghost: null,
+          currentTarget: null,
+          suppressClick: false
+        };
+
+        try { node.setPointerCapture(e.pointerId); } catch (_) {}
+
+        const onMove = (ev) => {
+          if (!dragState || ev.pointerId !== dragState.pointerId) return;
+          const dist = Math.hypot(ev.clientX - dragState.startX, ev.clientY - dragState.startY);
+          if (!dragState.moved && dist >= DRAG_THRESHOLD) {
+            dragState.moved = true;
+            node.classList.add('dragging', 'no-anim');
+            selectedPlayerId = playerId;
+            renderSelectionBar();
+          }
+          if (!dragState.moved) return;
+
+          const pr = el.pitch.getBoundingClientRect();
+          const insidePitch =
+            ev.clientX >= pr.left - 24 &&
+            ev.clientX <= pr.right + 24 &&
+            ev.clientY >= pr.top - 24 &&
+            ev.clientY <= pr.bottom + 24;
+
+          clearDropHighlights();
+          const target = findDropTarget(ev.clientX, ev.clientY, playerId, true);
+          dragState.currentTarget = target;
+          if (target) {
+            target.element.classList.add('drop-target');
+          }
+
+          if (!insidePitch) {
+            // Show ghost when dragging over bench
+            node.style.opacity = '0.25';
+            if (!dragState.ghost) dragState.ghost = createGhost(player);
+            dragState.ghost.style.left = `${ev.clientX}px`;
+            dragState.ghost.style.top = `${ev.clientY}px`;
+          } else {
+            node.style.opacity = '1';
+            if (dragState.ghost) {
+              dragState.ghost.remove();
+              dragState.ghost = null;
+            }
+            const sx = clamp(((ev.clientX - pr.left) / pr.width) * 100, 3, 97);
+            const sy = clamp(((ev.clientY - pr.top) / pr.height) * 100, 3, 97);
+            node.style.left = `${sx}%`;
+            node.style.top = `${sy}%`;
+          }
+        };
+
+        const onUp = (ev) => {
+          if (!dragState || ev.pointerId !== dragState.pointerId) return;
+          node.removeEventListener('pointermove', onMove);
+          node.removeEventListener('pointerup', onUp);
+          node.removeEventListener('pointercancel', onUp);
+          try { node.releasePointerCapture(ev.pointerId); } catch (_) {}
+
+          const ds = dragState;
+          dragState = null;
+
+          if (ds.ghost) ds.ghost.remove();
+          clearDropHighlights();
+          node.classList.remove('dragging', 'no-anim');
+          node.style.opacity = '';
+
+          if (!ds.moved) {
+            handlePlayerTap(playerId);
+            return;
+          }
+
+          if (ds.currentTarget) {
+            swapPlayers(playerId, ds.currentTarget.id, true);
+            return;
+          }
+
+          const pr = el.pitch.getBoundingClientRect();
+          const insidePitch =
+            ev.clientX >= pr.left - 16 &&
+            ev.clientX <= pr.right + 16 &&
+            ev.clientY >= pr.top - 16 &&
+            ev.clientY <= pr.bottom + 16;
+
+          if (insidePitch) {
+            const sx = clamp(((ev.clientX - pr.left) / pr.width) * 100, 4, 96);
+            const sy = clamp(((ev.clientY - pr.top) / pr.height) * 100, 4, 96);
+            const field = toField(sx, sy);
+            const nx = maybeSnap(field.x);
+            const ny = maybeSnap(field.y);
+            const p = getPlayer(playerId);
+            if (p && (Math.abs(p.x - nx) > 0.2 || Math.abs(p.y - ny) > 0.2)) {
+              pushUndo(ds.origBoard);
+              p.x = nx;
+              p.y = ny;
+              saveState();
+            }
+          }
+          selectedPlayerId = null;
+          renderAll();
+        };
+
+        node.addEventListener('pointermove', onMove);
+        node.addEventListener('pointerup', onUp);
+        node.addEventListener('pointercancel', onUp);
+      }
+
+      function onBenchDragStart(e, playerId, card, immediateCapture) {
+        if (e.button !== undefined && e.button !== 0) return;
+        if (immediateCapture) e.preventDefault();
+        closeAllDropdowns();
+
+        const player = getPlayer(playerId);
+        if (!player) return;
+
+        const targetEl = e.currentTarget;
+        dragState = {
+          source: 'bench',
+          playerId,
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false,
+          ghost: null,
+          currentTarget: null,
+          suppressClick: false
+        };
+
+        try { targetEl.setPointerCapture(e.pointerId); } catch (_) {}
+
+        const onMove = (ev) => {
+          if (!dragState || ev.pointerId !== dragState.pointerId) return;
+          const dist = Math.hypot(ev.clientX - dragState.startX, ev.clientY - dragState.startY);
+          if (!dragState.moved && dist >= DRAG_THRESHOLD) {
+            dragState.moved = true;
+            dragState.suppressClick = true;
+            card.classList.add('drag-source');
+            dragState.ghost = createGhost(player);
+          }
+          if (!dragState.moved) return;
+
+          dragState.ghost.style.left = `${ev.clientX}px`;
+          dragState.ghost.style.top = `${ev.clientY}px`;
+          clearDropHighlights();
+          const drop = findDropTarget(ev.clientX, ev.clientY, playerId, false);
+          dragState.currentTarget = drop;
+          if (drop) drop.element.classList.add('drop-target');
+        };
+
+        const onUp = (ev) => {
+          if (!dragState || ev.pointerId !== dragState.pointerId) return;
+          targetEl.removeEventListener('pointermove', onMove);
+          targetEl.removeEventListener('pointerup', onUp);
+          targetEl.removeEventListener('pointercancel', onUp);
+          try { targetEl.releasePointerCapture(ev.pointerId); } catch (_) {}
+
+          const ds = dragState;
+          if (ds.ghost) ds.ghost.remove();
+          clearDropHighlights();
+          card.classList.remove('drag-source');
+
+          if (ds.moved) {
+            if (ds.currentTarget) {
+              swapPlayers(playerId, ds.currentTarget.id, true);
+            }
+            // Brief guard so click after mouse drag doesn't fire
+            dragState = { suppressClick: true };
+            setTimeout(() => { dragState = null; }, 50);
+          } else {
+            dragState = null;
+            if (immediateCapture) {
+              handlePlayerTap(playerId);
+            }
+          }
+        };
+
+        targetEl.addEventListener('pointermove', onMove);
+        targetEl.addEventListener('pointerup', onUp);
+        targetEl.addEventListener('pointercancel', onUp);
+      }
+
+      // Apply formation template (preserving player info & smartly matching GK / lines)
+      function applyTemplate(name) {
+        const coords = TEMPLATES[name];
+        if (!coords) return;
+        const board = getActiveBoard();
+        pushUndo();
+
+        const starters = getStarters();
+        const sortedSlots = [...coords].sort((a, b) => a.y - b.y || a.x - b.x);
+        const gkSlot = sortedSlots[0];
+        const fieldSlots = sortedSlots.slice(1);
+
+        // Pick GK slot player
+        let gkPlayer = starters.find((p) => p.isGK);
+        if (!gkPlayer) {
+          gkPlayer = [...starters].sort((a, b) => a.y - b.y)[0];
+        }
+        gkPlayer.x = gkSlot.x;
+        gkPlayer.y = gkSlot.y;
+
+        const fieldPlayers = starters
+          .filter((p) => p.id !== gkPlayer.id)
+          .sort((a, b) => a.y - b.y || a.x - b.x);
+
+        fieldPlayers.forEach((p, idx) => {
+          p.x = fieldSlots[idx].x;
+          p.y = fieldSlots[idx].y;
+        });
+
+        board.formationLabel = name;
+        selectedPlayerId = null;
+        saveState();
+        renderAll();
+        showToast(`${name} の配置を適用しました（自由移動できます）`);
+      }
+
+      // Dropdown handling
+      function closeAllDropdowns() {
+        el.templatesDropdown.classList.remove('open');
+      }
+
+      function toggleTemplatesDropdown() {
+        const isOpen = el.templatesDropdown.classList.contains('open');
+        closeAllDropdowns();
+        if (isOpen) return;
+        const rect = el.btnTemplates.getBoundingClientRect();
+        const dd = el.templatesDropdown;
+        dd.classList.add('open');
+        const ddRect = dd.getBoundingClientRect();
+        const left = clamp(rect.left, 8, window.innerWidth - ddRect.width - 8);
+        const top = rect.bottom + 6;
+        dd.style.left = `${left}px`;
+        dd.style.top = `${top}px`;
+      }
+
+      // Modals
+      function openModal(id) {
+        closeAllDropdowns();
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      // Position chips
+      function renderPositionChips(currentPos) {
+        el.positionChips.innerHTML = '';
+        POSITIONS.forEach((pos) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip' + (currentPos === pos ? ' active' : '');
+          btn.textContent = pos;
+          btn.addEventListener('click', () => {
+            el.inputPosition.value = pos;
+            if (pos === 'GK') el.inputIsGK.checked = true;
+            renderPositionChips(pos);
+          });
+          el.positionChips.appendChild(btn);
+        });
+      }
+
+      function renderPlayerColorPreview() {
+        const num = el.inputNumber.value.trim() || '-';
+        const board = getActiveBoard();
+        const useCustom = el.inputCustomColor.checked;
+        el.customColorPanel.classList.toggle('hidden', !useCustom);
+        const bg = useCustom
+          ? el.inputCustomBg.value
+          : (el.inputIsGK.checked ? board.colors.gkBg : board.colors.fpBg);
+        const text = useCustom
+          ? el.inputCustomText.value
+          : (el.inputIsGK.checked ? board.colors.gkText : board.colors.fpText);
+        el.playerColorPreview.textContent = num;
+        el.playerColorPreview.style.background = bg;
+        el.playerColorPreview.style.color = text;
+      }
+
+      function renderPlayerColorPresets() {
+        el.playerColorPresets.innerHTML = '';
+        PLAYER_DISC_PRESETS.forEach((pr) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'color-preset-btn';
+          btn.innerHTML = `<span class="color-dot" style="background:${pr.bg}"></span>${pr.label}`;
+          btn.addEventListener('click', () => {
+            el.inputCustomColor.checked = true;
+            el.inputCustomBg.value = pr.bg;
+            el.inputCustomText.value = pr.text;
+            renderPlayerColorPreview();
+          });
+          el.playerColorPresets.appendChild(btn);
+        });
+      }
+
+      function openEditModal(playerId) {
+        const p = getPlayer(playerId);
+        if (!p) return;
+        const board = getActiveBoard();
+        isNewBenchPlayer = false;
+        editingPlayerId = playerId;
+
+        el.playerModalTitle.textContent = p.isStarter ? '先発選手を編集' : '控え選手を編集';
+        el.inputNumber.value = p.number;
+        el.inputName.value = p.name;
+        el.inputPosition.value = p.position;
+        el.inputIsGK.checked = p.isGK;
+        el.inputCustomColor.checked = Boolean(p.customColor && p.customBg);
+        el.inputCustomBg.value = p.customBg || (p.isGK ? board.colors.gkBg : board.colors.fpBg);
+        el.inputCustomText.value = p.customText || (p.isGK ? board.colors.gkText : board.colors.fpText);
+        el.inputCaptain.checked = p.captain;
+        el.inputNote.value = p.note;
+        renderPositionChips(p.position);
+        renderPlayerColorPresets();
+        renderPlayerColorPreview();
+
+        // Delete only for bench players
+        el.btnDeletePlayer.style.display = p.isStarter ? 'none' : 'inline-flex';
+
+        // Quick swap dropdown
+        const candidates = p.isStarter ? getBench() : getStarters();
+        if (candidates.length > 0) {
+          el.quickSwapSection.style.display = 'flex';
+          el.selectSwapWith.innerHTML = candidates
+            .map((c) => `<option value="${c.id}">#${escapeHtml(c.number)} ${escapeHtml(c.name)} (${escapeHtml(c.position || '-')})</option>`)
+            .join('');
+          el.btnQuickSwap.textContent = p.isStarter ? '控えと交代' : '先発と交代';
+        } else {
+          el.quickSwapSection.style.display = 'none';
+        }
+
+        openModal('playerModal');
+      }
+
+      function openAddBenchModal() {
+        isNewBenchPlayer = true;
+        editingPlayerId = null;
+        const board = getActiveBoard();
+        const usedNums = new Set(board.players.map((p) => Number(p.number)).filter((n) => !Number.isNaN(n)));
+        let nextNum = 20;
+        for (let n = 1; n <= 99; n++) {
+          if (!usedNums.has(n)) { nextNum = n; break; }
+        }
+
+        el.playerModalTitle.textContent = '控え選手を追加';
+        el.inputNumber.value = String(nextNum);
+        el.inputName.value = '';
+        el.inputPosition.value = 'MF';
+        el.inputIsGK.checked = false;
+        el.inputCustomColor.checked = false;
+        el.inputCustomBg.value = board.colors.fpBg;
+        el.inputCustomText.value = board.colors.fpText;
+        el.inputCaptain.checked = false;
+        el.inputNote.value = '';
+        el.btnDeletePlayer.style.display = 'none';
+        el.quickSwapSection.style.display = 'none';
+        renderPositionChips('MF');
+        renderPlayerColorPresets();
+        renderPlayerColorPreview();
+        openModal('playerModal');
+        setTimeout(() => el.inputName.focus(), 60);
+      }
+
+      function savePlayerFromModal() {
+        const number = el.inputNumber.value.trim().slice(0, 3) || '-';
+        const name = el.inputName.value.trim().slice(0, 24) || '無名選手';
+        const position = el.inputPosition.value.trim().slice(0, 8);
+        const isGK = el.inputIsGK.checked;
+        const customColor = el.inputCustomColor.checked;
+        const customBg = customColor ? el.inputCustomBg.value : '';
+        const customText = customColor ? el.inputCustomText.value : '';
+        const captain = el.inputCaptain.checked;
+        const note = el.inputNote.value.trim().slice(0, 120);
+
+        pushUndo();
+        const board = getActiveBoard();
+
+        if (isNewBenchPlayer) {
+          const bench = getBench();
+          const newPlayer = {
+            id: uid(),
+            number,
+            name,
+            position,
+            isGK,
+            customColor,
+            customBg,
+            customText,
+            captain,
+            note,
+            isStarter: false,
+            x: 50,
+            y: 50,
+            benchOrder: bench.length
+          };
+          board.players.push(newPlayer);
+          showToast(`#${number} ${name} を控えに追加しました`);
+        } else {
+          const p = getPlayer(editingPlayerId);
+          if (p) {
+            p.number = number;
+            p.name = name;
+            p.position = position;
+            p.isGK = isGK;
+            p.customColor = customColor;
+            p.customBg = customBg;
+            p.customText = customText;
+            p.captain = captain;
+            p.note = note;
+            showToast(`#${number} ${name} の情報を更新しました`);
+          }
+        }
+
+        closeModal('playerModal');
+        saveState();
+        renderAll();
+      }
+
+      function deleteEditingPlayer() {
+        if (isNewBenchPlayer || !editingPlayerId) return;
+        const p = getPlayer(editingPlayerId);
+        if (!p || p.isStarter) return;
+        pushUndo();
+        const board = getActiveBoard();
+        board.players = board.players.filter((pl) => pl.id !== p.id);
+        board.players.filter((pl) => !pl.isStarter).sort((a, b) => a.benchOrder - b.benchOrder).forEach((pl, i) => {
+          pl.benchOrder = i;
+        });
+        if (selectedPlayerId === p.id) selectedPlayerId = null;
+        closeModal('playerModal');
+        saveState();
+        renderAll();
+        showToast(`#${p.number} ${p.name} を削除しました`);
+      }
+
+      // Settings Modal
+      function openSettingsModal() {
+        const board = getActiveBoard();
+        el.setTeamName.value = board.name;
+        el.setFormationLabel.value = board.formationLabel;
+        el.colFpBg.value = board.colors.fpBg;
+        el.colFpText.value = board.colors.fpText;
+        el.colGkBg.value = board.colors.gkBg;
+        el.colGkText.value = board.colors.gkText;
+
+        el.optShowNames.checked = state.settings.showNames;
+        el.optShowPositions.checked = state.settings.showPositions;
+        el.optShowCaptain.checked = state.settings.showCaptain;
+        el.optShowNoteDot.checked = state.settings.showNoteDot;
+        el.optShowGrid.checked = state.settings.showGrid;
+        el.optSnapToGrid.checked = state.settings.snapToGrid;
+
+        el.colorPresets.innerHTML = '';
+        COLOR_PRESETS.forEach((pr) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'color-preset-btn';
+          btn.innerHTML = `<span class="color-dot" style="background:${pr.fpBg}"></span>${pr.label}`;
+          btn.addEventListener('click', () => {
+            board.colors = { fpBg: pr.fpBg, fpText: pr.fpText, gkBg: pr.gkBg, gkText: pr.gkText };
+            el.colFpBg.value = pr.fpBg;
+            el.colFpText.value = pr.fpText;
+            el.colGkBg.value = pr.gkBg;
+            el.colGkText.value = pr.gkText;
+            saveState();
+            renderAll();
+          });
+          el.colorPresets.appendChild(btn);
+        });
+
+        openModal('settingsModal');
+      }
+
+      // Boards Manager
+      function openBoardsModal() {
+        renderBoardList();
+        openModal('boardsModal');
+      }
+
+      function renderBoardList() {
+        el.boardList.innerHTML = '';
+        state.boards.forEach((b) => {
+          const item = document.createElement('div');
+          item.className = 'board-item' + (b.id === state.activeBoardId ? ' active' : '');
+
+          const info = document.createElement('div');
+          info.className = 'board-item-info';
+          const benchCount = b.players.filter((p) => !p.isStarter).length;
+          info.innerHTML = `
+            <div class="board-item-name">${escapeHtml(b.name)} <span class="formation-badge" style="margin-left:4px;">${escapeHtml(b.formationLabel || '自由配置')}</span></div>
+            <div class="board-item-sub">先発 11人 / 控え ${benchCount}人</div>
+          `;
+          info.addEventListener('click', () => {
+            if (b.id !== state.activeBoardId) {
+              state.activeBoardId = b.id;
+              selectedPlayerId = null;
+              clearHistory();
+              saveState();
+              renderAll();
+              renderBoardList();
+              showToast(`「${b.name}」に切り替えました`);
+            }
+          });
+
+          const actions = document.createElement('div');
+          actions.className = 'board-item-actions';
+
+          const renameBtn = document.createElement('button');
+          renameBtn.className = 'btn';
+          renameBtn.type = 'button';
+          renameBtn.textContent = '名前';
+          renameBtn.addEventListener('click', () => {
+            const nextName = prompt('ボード名を入力してください', b.name);
+            if (nextName && nextName.trim()) {
+              b.name = nextName.trim().slice(0, 28);
+              saveState();
+              renderAll();
+              renderBoardList();
+            }
+          });
+          actions.appendChild(renameBtn);
+
+          if (state.boards.length > 1) {
+            const delBtn = document.createElement('button');
+            delBtn.className = 'btn btn-danger';
+            delBtn.type = 'button';
+            delBtn.textContent = '削除';
+            delBtn.addEventListener('click', () => {
+              if (!confirm(`ボード「${b.name}」を削除しますか？`)) return;
+              state.boards = state.boards.filter((x) => x.id !== b.id);
+              if (state.activeBoardId === b.id) {
+                state.activeBoardId = state.boards[0].id;
+                selectedPlayerId = null;
+                clearHistory();
+              }
+              saveState();
+              renderAll();
+              renderBoardList();
+              showToast('ボードを削除しました');
+            });
+            actions.appendChild(delBtn);
+          }
+
+          item.appendChild(info);
+          item.appendChild(actions);
+          el.boardList.appendChild(item);
+        });
+      }
+
+      // JSON export/import
+      function exportJson() {
+        const payload = {
+          app: 'soccer-formation-11',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `soccer-formation-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('JSONファイルを書き出しました');
+      }
+
+      function importJsonFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const rawData = parsed.data || parsed;
+            if (!rawData || !Array.isArray(rawData.boards) || rawData.boards.length === 0) {
+              throw new Error('Invalid format');
+            }
+            const def = createDefaultState();
+            state = {
+              activeBoardId: rawData.activeBoardId,
+              settings: Object.assign({}, def.settings, rawData.settings || {}),
+              boards: rawData.boards.map((b) => ({
+                id: b.id || uid(),
+                name: String(b.name || 'インポート').slice(0, 28),
+                formationLabel: String(b.formationLabel || '自由配置').slice(0, 12),
+                colors: Object.assign({ fpBg: '#2563eb', fpText: '#ffffff', gkBg: '#f59e0b', gkText: '#111827' }, b.colors || {}),
+                players: normalizePlayers(b.players)
+              }))
+            };
+            if (!state.boards.some((b) => b.id === state.activeBoardId)) {
+              state.activeBoardId = state.boards[0].id;
+            }
+            selectedPlayerId = null;
+            clearHistory();
+            saveState();
+            renderAll();
+            renderBoardList();
+            showToast('データを読み込みました');
+          } catch (err) {
+            alert('JSONファイルの形式が正しくないため読み込めませんでした。');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // PNG Export via Canvas
+      function generateExportPng() {
+        const board = getActiveBoard();
+        const isH = state.settings.orientation === 'horizontal';
+        const includeBench = state.settings.includeBenchInExport;
+        const bench = getBench();
+
+        const pad = 36;
+        const headerH = 82;
+        const pitchW = isH ? 1575 : 1020;
+        const pitchH = isH ? 680 : 1050;
+        const benchPanelW = includeBench && !isH ? 480 : 0;
+        const benchPanelH = includeBench && isH ? Math.max(180, Math.ceil(bench.length / 2) * 84 + 68) : 0;
+
+        const canvasW = pad * 2 + pitchW + (benchPanelW ? benchPanelW + 24 : 0);
+        const canvasH = pad * 2 + headerH + pitchH + (benchPanelH ? benchPanelH + 22 : 0);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = canvasW;
+        canvas.height = canvasH;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        const bgGrad = ctx.createLinearGradient(0, 0, canvasW, canvasH);
+        bgGrad.addColorStop(0, '#0b1220');
+        bgGrad.addColorStop(1, '#111b2e');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, canvasW, canvasH);
+
+        // Header text
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const titleW = ctx.measureText(board.name).width;
+        ctx.fillText(board.name, pad, pad + 30);
+
+        const labelText = board.formationLabel || '自由配置';
+        ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
+        const labelW = ctx.measureText(labelText).width + 28;
+        const badgeX = pad + Math.min(titleW + 18, canvasW - pad * 2 - labelW - 140);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
+        roundRect(ctx, badgeX, pad + 13, labelW, 34, 17);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.textAlign = 'center';
+        ctx.fillText(labelText, badgeX + labelW / 2, pad + 30);
+
+        // Date
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 18px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
+        ctx.fillText(new Date().toLocaleDateString('ja-JP'), canvasW - pad, pad + 30);
+
+        // Pitch rect
+        const px = pad;
+        const py = pad + headerH;
+        ctx.save();
+        roundRect(ctx, px, py, pitchW, pitchH, 16);
+        ctx.clip();
+
+        // Grass stripes
+        const stripes = 12;
+        for (let i = 0; i < stripes; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#1a7a42' : '#166c3a';
+          if (isH) {
+            ctx.fillRect(px + (pitchW / stripes) * i, py, pitchW / stripes + 1, pitchH);
+          } else {
+            ctx.fillRect(px, py + (pitchH / stripes) * i, pitchW, pitchH / stripes + 1);
+          }
+        }
+
+        // Lines
+        ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+        ctx.lineWidth = 4.5;
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        if (isH) {
+          ctx.strokeRect(px + 28, py + 28, 1519, 624);
+          ctx.beginPath(); ctx.moveTo(px + 787.5, py + 28); ctx.lineTo(px + 787.5, py + 652); ctx.stroke();
+          ctx.beginPath(); ctx.arc(px + 787.5, py + 340, 88, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(px + 787.5, py + 340, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeRect(px + 28, py + 142, 240, 396);
+          ctx.strokeRect(px + 28, py + 252, 81, 176);
+          ctx.beginPath(); ctx.arc(px + 190, py + 340, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + 190, py + 340, 88, -0.481, 0.481); ctx.stroke();
+          ctx.strokeRect(px + 1307, py + 142, 240, 396);
+          ctx.strokeRect(px + 1466, py + 252, 81, 176);
+          ctx.beginPath(); ctx.arc(px + 1385, py + 340, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + 1385, py + 340, 88, Math.PI - 0.481, Math.PI + 0.481); ctx.stroke();
+          ctx.strokeRect(px + 10, py + 303, 18, 74);
+          ctx.strokeRect(px + 1547, py + 303, 18, 74);
+        } else {
+          ctx.strokeRect(px + 28, py + 28, 964, 994);
+          ctx.beginPath(); ctx.moveTo(px + 28, py + 525); ctx.lineTo(px + 992, py + 525); ctx.stroke();
+          ctx.beginPath(); ctx.arc(px + 510, py + 525, 88, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(px + 510, py + 525, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeRect(px + 213, py + 28, 594, 160);
+          ctx.strokeRect(px + 378, py + 28, 264, 54);
+          ctx.beginPath(); ctx.arc(px + 510, py + 136, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + 510, py + 136, 88, 0.632, Math.PI - 0.632); ctx.stroke();
+          ctx.strokeRect(px + 213, py + 862, 594, 160);
+          ctx.strokeRect(px + 378, py + 968, 264, 54);
+          ctx.beginPath(); ctx.arc(px + 510, py + 914, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + 510, py + 914, 88, Math.PI + 0.632, Math.PI * 2 - 0.632); ctx.stroke();
+          ctx.strokeRect(px + 455, py + 10, 110, 18);
+          ctx.strokeRect(px + 455, py + 1022, 110, 18);
+        }
+
+        // Players on pitch
+        const starters = getStarters();
+        starters.forEach((p) => {
+          const { sx, sy } = toScreen(p.x, p.y);
+          const cx = px + (sx / 100) * pitchW;
+          const cy = py + (sy / 100) * pitchH;
+          const col = getPlayerColors(p, board);
+          const r = 28;
+
+          // Shadow
+          ctx.beginPath();
+          ctx.arc(cx, cy + 4, r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.fill();
+
+          // Disc
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = col.bg;
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          // Number
+          ctx.fillStyle = col.text;
+          ctx.font = 'bold 46px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(p.number || '-', cx, cy + 2, 48);
+
+          // Captain
+          if (state.settings.showCaptain && p.captain) {
+            ctx.beginPath();
+            ctx.arc(cx - r + 4, cy - r + 4, 11, 0, Math.PI * 2);
+            ctx.fillStyle = '#facc15';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#0f172a';
+            ctx.stroke();
+            ctx.fillStyle = '#111827';
+            ctx.font = '900 12px sans-serif';
+            ctx.fillText('C', cx - r + 4, cy - r + 5);
+          }
+
+          // Position pill
+          if (state.settings.showPositions && p.position) {
+            ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, sans-serif';
+            const pw = Math.max(28, ctx.measureText(p.position).width + 10);
+            roundRect(ctx, cx + r - pw + 10, cy + r - 12, pw, 18, 9);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(p.position, cx + r - pw / 2 + 10, cy + r - 2.5);
+          }
+
+          // Name pill
+          if (state.settings.showNames && p.name) {
+            ctx.font = 'bold 42px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
+            const nw = Math.min(340, ctx.measureText(p.name).width + 28);
+            roundRect(ctx, cx - nw / 2, cy + r + 8, nw, 58, 10);
+            ctx.fillStyle = 'rgba(11,18,32,0.88)';
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(p.name, cx, cy + r + 38, 316);
+          }
+        });
+        ctx.restore();
+
+        // Bench panel
+        if (includeBench) {
+          if (benchPanelW > 0) {
+            const bx = px + pitchW + 24;
+            const by = py;
+            roundRect(ctx, bx, by, benchPanelW, pitchH, 16);
+            ctx.fillStyle = '#111b2e';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(148,163,184,0.25)';
+            ctx.stroke();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`控え選手 (${bench.length}人)`, bx + 20, by + 34);
+
+            bench.forEach((p, i) => {
+              const ry = by + 64 + i * 102;
+              if (ry + 86 > by + pitchH - 12) return;
+              const col = getPlayerColors(p, board);
+              roundRect(ctx, bx + 16, ry, benchPanelW - 32, 86, 12);
+              ctx.fillStyle = '#18253e';
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(bx + 46, ry + 43, 20, 0, Math.PI * 2);
+              ctx.fillStyle = col.bg;
+              ctx.fill();
+              ctx.lineWidth = 2.5;
+              ctx.strokeStyle = '#ffffff';
+              ctx.stroke();
+              ctx.fillStyle = col.text;
+              ctx.font = 'bold 36px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(p.number || '-', bx + 46, ry + 45, 34);
+              ctx.textAlign = 'left';
+              ctx.fillStyle = '#f8fafc';
+              ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
+              ctx.fillText(p.name, bx + 78, ry + 44, benchPanelW - 178);
+              ctx.fillStyle = '#94a3b8';
+              ctx.font = 'bold 18px sans-serif';
+              ctx.textAlign = 'right';
+              ctx.fillText(p.position || '', bx + benchPanelW - 28, ry + 44);
+            });
+          } else if (benchPanelH > 0) {
+            const bx = px;
+            const by = py + pitchH + 22;
+            roundRect(ctx, bx, by, pitchW, benchPanelH, 16);
+            ctx.fillStyle = '#111b2e';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(148,163,184,0.25)';
+            ctx.stroke();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`控え選手 (${bench.length}人)`, bx + 20, by + 30);
+
+            const cols = 2;
+            const cellW = (pitchW - 40 - (cols - 1) * 14) / cols;
+            bench.forEach((p, i) => {
+              const c = i % cols;
+              const r = Math.floor(i / cols);
+              const cx = bx + 20 + c * (cellW + 14);
+              const ry = by + 54 + r * 84;
+              const col = getPlayerColors(p, board);
+              roundRect(ctx, cx, ry, cellW, 72, 12);
+              ctx.fillStyle = '#18253e';
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(cx + 30, ry + 36, 18, 0, Math.PI * 2);
+              ctx.fillStyle = col.bg;
+              ctx.fill();
+              ctx.lineWidth = 2.5;
+              ctx.strokeStyle = '#fff';
+              ctx.stroke();
+              ctx.fillStyle = col.text;
+              ctx.font = 'bold 32px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(p.number || '-', cx + 30, ry + 38, 30);
+              ctx.textAlign = 'left';
+              ctx.fillStyle = '#f8fafc';
+              ctx.font = 'bold 30px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
+              ctx.fillText(p.name, cx + 60, ry + 37, cellW - 135);
+              ctx.fillStyle = '#94a3b8';
+              ctx.font = 'bold 16px sans-serif';
+              ctx.textAlign = 'right';
+              ctx.fillText(p.position || '', cx + cellW - 14, ry + 37);
+            });
+          }
+        }
+
+        const dataUrl = canvas.toDataURL('image/png');
+        el.exportPreviewImg.src = dataUrl;
+        el.btnDownloadPng.href = dataUrl;
+        const safeName = board.name.replace(/[\\/:*?"<>|]/g, '_');
+        el.btnDownloadPng.download = `${safeName}_${board.formationLabel || 'formation'}.png`;
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Wire events
+      el.btnUndo.addEventListener('click', undo);
+      el.btnRedo.addEventListener('click', redo);
+      el.btnTemplates.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleTemplatesDropdown();
+      });
+      el.templatesDropdown.querySelectorAll('[data-template]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyTemplate(btn.dataset.template);
+          closeAllDropdowns();
+        });
+      });
+
+      el.btnOrientation.addEventListener('click', () => {
+        state.settings.orientation = state.settings.orientation === 'horizontal' ? 'vertical' : 'horizontal';
+        saveState();
+        renderAll();
+      });
+
+      el.btnFlip.addEventListener('click', () => {
+        state.settings.flipped = !state.settings.flipped;
+        saveState();
+        renderAll();
+      });
+
+      el.btnGrid.addEventListener('click', () => {
+        const next = !state.settings.showGrid;
+        state.settings.showGrid = next;
+        state.settings.snapToGrid = next;
+        saveState();
+        renderAll();
+        showToast(next ? 'グリッド＆スナップ ON' : 'グリッド＆スナップ OFF');
+      });
+
+      el.btnSettings.addEventListener('click', openSettingsModal);
+      el.btnOpenBoards.addEventListener('click', openBoardsModal);
+
+      el.btnExport.addEventListener('click', () => {
+        el.optIncludeBenchExport.checked = state.settings.includeBenchInExport;
+        generateExportPng();
+        openModal('exportModal');
+      });
+      el.optIncludeBenchExport.addEventListener('change', () => {
+        state.settings.includeBenchInExport = el.optIncludeBenchExport.checked;
+        saveState();
+        generateExportPng();
+      });
+
+      el.btnSelEdit.addEventListener('click', () => {
+        if (selectedPlayerId) openEditModal(selectedPlayerId);
+      });
+      el.btnSelCancel.addEventListener('click', () => {
+        selectedPlayerId = null;
+        renderAll();
+      });
+      el.btnEditSelected.addEventListener('click', () => {
+        if (selectedPlayerId) openEditModal(selectedPlayerId);
+      });
+      el.btnClearSelection.addEventListener('click', () => {
+        selectedPlayerId = null;
+        renderAll();
+      });
+      el.btnAddSub.addEventListener('click', openAddBenchModal);
+
+      // Tap empty pitch clears selection
+      el.pitch.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.player-node')) return;
+        closeAllDropdowns();
+        if (selectedPlayerId) {
+          selectedPlayerId = null;
+          renderAll();
+        }
+      });
+
+      // Player modal events
+      el.btnSavePlayer.addEventListener('click', savePlayerFromModal);
+      el.btnDeletePlayer.addEventListener('click', deleteEditingPlayer);
+      el.btnQuickSwap.addEventListener('click', () => {
+        const targetId = el.selectSwapWith.value;
+        if (editingPlayerId && targetId) {
+          closeModal('playerModal');
+          swapPlayers(editingPlayerId, targetId, true);
+        }
+      });
+      el.inputPosition.addEventListener('input', () => {
+        renderPositionChips(el.inputPosition.value.trim());
+      });
+      el.inputNumber.addEventListener('input', renderPlayerColorPreview);
+      el.inputIsGK.addEventListener('change', () => {
+        if (!el.inputCustomColor.checked) {
+          const board = getActiveBoard();
+          el.inputCustomBg.value = el.inputIsGK.checked ? board.colors.gkBg : board.colors.fpBg;
+          el.inputCustomText.value = el.inputIsGK.checked ? board.colors.gkText : board.colors.fpText;
+        }
+        renderPlayerColorPreview();
+      });
+      el.inputCustomColor.addEventListener('change', () => {
+        if (el.inputCustomColor.checked && !el.inputCustomBg.value) {
+          const board = getActiveBoard();
+          el.inputCustomBg.value = el.inputIsGK.checked ? board.colors.gkBg : board.colors.fpBg;
+          el.inputCustomText.value = el.inputIsGK.checked ? board.colors.gkText : board.colors.fpText;
+        }
+        renderPlayerColorPreview();
+      });
+      el.inputCustomBg.addEventListener('input', renderPlayerColorPreview);
+      el.inputCustomText.addEventListener('input', renderPlayerColorPreview);
+
+      // Settings modal live bindings
+      el.setTeamName.addEventListener('input', () => {
+        getActiveBoard().name = el.setTeamName.value.slice(0, 28) || 'マイチーム';
+        saveState();
+        renderAll();
+      });
+      el.setFormationLabel.addEventListener('input', () => {
+        getActiveBoard().formationLabel = el.setFormationLabel.value.slice(0, 12);
+        saveState();
+        renderAll();
+      });
+      [
+        ['colFpBg', 'fpBg'],
+        ['colFpText', 'fpText'],
+        ['colGkBg', 'gkBg'],
+        ['colGkText', 'gkText']
+      ].forEach(([elemKey, colorKey]) => {
+        el[elemKey].addEventListener('input', () => {
+          getActiveBoard().colors[colorKey] = el[elemKey].value;
+          saveState();
+          renderAll();
+        });
+      });
+      [
+        ['optShowNames', 'showNames'],
+        ['optShowPositions', 'showPositions'],
+        ['optShowCaptain', 'showCaptain'],
+        ['optShowNoteDot', 'showNoteDot'],
+        ['optShowGrid', 'showGrid'],
+        ['optSnapToGrid', 'snapToGrid']
+      ].forEach(([elemKey, optKey]) => {
+        el[elemKey].addEventListener('change', () => {
+          state.settings[optKey] = el[elemKey].checked;
+          saveState();
+          renderAll();
+        });
+      });
+      el.btnResetBoard.addEventListener('click', () => {
+        if (!confirm('このボードの選手データと配置を初期サンプルに戻しますか？')) return;
+        pushUndo();
+        const board = getActiveBoard();
+        board.formationLabel = '4-4-2';
+        board.players = createSamplePlayers();
+        selectedPlayerId = null;
+        saveState();
+        renderAll();
+        showToast('初期サンプルに戻しました');
+      });
+
+      // Boards modal events
+      el.btnNewBoardCopy.addEventListener('click', () => {
+        const cur = getActiveBoard();
+        const copy = deepClone(cur);
+        copy.id = uid();
+        copy.name = `${cur.name} コピー`.slice(0, 28);
+        copy.players = copy.players.map((p) => Object.assign({}, p, { id: uid() }));
+        state.boards.push(copy);
+        state.activeBoardId = copy.id;
+        selectedPlayerId = null;
+        clearHistory();
+        saveState();
+        renderAll();
+        renderBoardList();
+        showToast(`「${copy.name}」を作成しました`);
+      });
+      el.btnNewBoardSample.addEventListener('click', () => {
+        const name = prompt('新しいボード名を入力してください', `パターン ${state.boards.length + 1}`);
+        if (!name || !name.trim()) return;
+        const nb = createDefaultBoard(name.trim().slice(0, 28));
+        state.boards.push(nb);
+        state.activeBoardId = nb.id;
+        selectedPlayerId = null;
+        clearHistory();
+        saveState();
+        renderAll();
+        renderBoardList();
+        showToast(`「${nb.name}」を作成しました`);
+      });
+      el.btnExportJson.addEventListener('click', exportJson);
+      el.btnImportJson.addEventListener('click', () => el.inputImportJson.click());
+      el.inputImportJson.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) importJsonFile(f);
+        e.target.value = '';
+      });
+
+      // Modal close buttons & backdrop click
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+        bd.addEventListener('click', (e) => {
+          if (e.target === bd) bd.classList.remove('open');
+        });
+      });
+
+      // Close dropdown on outside click
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#templatesDropdown') && !e.target.closest('#btnTemplates')) {
+          closeAllDropdowns();
+        }
+      });
+
+      // Keyboard shortcuts (for iPad with Magic Keyboard / PC)
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redo(); else undo();
+        } else if (e.key === 'Escape') {
+          selectedPlayerId = null;
+          closeAllDropdowns();
+          renderAll();
+        }
+      });
+
+      // Resize observer for perfect pitch scaling
+      window.addEventListener('resize', fitPitchSize);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(fitPitchSize).observe(el.pitchStage);
+      }
+
+      // Register Service Worker for offline PWA use (only when served via http/https)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

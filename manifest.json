@@ -1,0 +1,20 @@
+{
+  "name": "サッカー フォーメーションボード",
+  "short_name": "フォーメーション",
+  "description": "11人制サッカーの自由配置フォーメーション図作成・選手カスタム・先発/控え入れ替え対応Webアプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#0f172a",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
